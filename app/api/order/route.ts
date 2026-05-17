@@ -92,36 +92,74 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, warning: "telegram-not-configured" });
   }
 
-  try {
-    const tgRes = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message,
-          parse_mode: "HTML",
-          disable_web_page_preview: true,
-        }),
-      }
-    );
+  const result = await sendTelegramWithRetry(token, chatId, message);
+  if (result.ok) {
+    return NextResponse.json({ ok: true });
+  }
 
-    if (!tgRes.ok) {
-      const errorBody = await tgRes.text();
-      console.error("[api/order] Telegram API ошибка:", tgRes.status, errorBody);
-      return NextResponse.json(
-        { error: "Не удалось доставить заявку. Напишите нам напрямую в Telegram." },
-        { status: 502 }
+  console.error(
+    `[api/order] Telegram не ответил за ${result.attempts} попыток. Заявка:\n${message}`,
+    result.lastError
+  );
+  return NextResponse.json(
+    {
+      error:
+        "Не удалось доставить заявку в Telegram. Попробуйте еще раз или напишите нам напрямую в Telegram.",
+    },
+    { status: 502 }
+  );
+}
+
+type TgSendResult =
+  | { ok: true; attempts: number }
+  | { ok: false; attempts: number; lastError: string };
+
+/**
+ * Отправляет в Telegram с retry + timeout. Нужно потому что из RU-ДЦ (Timeweb, Москва)
+ * api.telegram.org иногда отвечает с большой задержкой или временно не доступен.
+ */
+async function sendTelegramWithRetry(
+  token: string,
+  chatId: string,
+  message: string,
+  maxAttempts = 3,
+  perAttemptTimeoutMs = 6000
+): Promise<TgSendResult> {
+  let lastError = "unknown";
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), perAttemptTimeoutMs);
+    try {
+      const tgRes = await fetch(
+        `https://api.telegram.org/bot${token}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: message,
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          }),
+          signal: ctrl.signal,
+        }
       );
+      clearTimeout(timer);
+
+      if (tgRes.ok) return { ok: true, attempts: attempt };
+
+      const body = await tgRes.text().catch(() => "<no body>");
+      lastError = `HTTP ${tgRes.status}: ${body}`;
+      console.warn(`[api/order] TG attempt ${attempt} failed: ${lastError}`);
+    } catch (err) {
+      clearTimeout(timer);
+      lastError = err instanceof Error ? err.message : String(err);
+      console.warn(`[api/order] TG attempt ${attempt} threw: ${lastError}`);
     }
 
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error("[api/order] Сбой при отправке в Telegram:", err);
-    return NextResponse.json(
-      { error: "Сервис временно недоступен. Напишите нам напрямую в Telegram." },
-      { status: 502 }
-    );
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 500 * attempt));
+    }
   }
+  return { ok: false, attempts: maxAttempts, lastError };
 }
