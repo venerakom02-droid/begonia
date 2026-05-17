@@ -1,17 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 /**
  * POST /api/order
  *
- * Принимает форму предзаказа и пересылает её в Telegram
- * через бота. Для работы нужны переменные окружения:
+ * Принимает форму предзаказа, сохраняет в Supabase и пересылает в Telegram.
  *
- *   TELEGRAM_BOT_TOKEN  — токен бота из @BotFather
- *   TELEGRAM_CHAT_ID    — числовой ID чата (личка владельца)
+ * Переменные окружения:
+ *   TELEGRAM_BOT_TOKEN           — токен бота из @BotFather
+ *   TELEGRAM_CHAT_ID             — числовой ID чата (личка владельца)
+ *   NEXT_PUBLIC_SUPABASE_URL     — Project URL Supabase (опционально)
+ *   SUPABASE_SERVICE_ROLE_KEY    — service_role ключ Supabase (опционально)
  *
- * Без них API всё равно отвечает 200, чтобы клиент видел подтверждение,
- * но в логи Vercel падает предупреждение. Заявка тогда теряется —
- * настройте переменные в Vercel: Project Settings → Environment Variables.
+ * Если Supabase не настроен — заявка просто летит в Telegram, как раньше.
+ * Если Telegram не настроен — заявка сохраняется в БД и пишется в логи.
  */
 
 interface OrderPayload {
@@ -84,12 +86,42 @@ export async function POST(req: NextRequest) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   const message = formatMessage(payload);
 
+  // 1) Сохраняем заявку в Supabase (если настроен)
+  const supabase = getSupabaseAdmin();
+  let savedOrderId: string | null = null;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("orders")
+      .insert({
+        name: payload.name,
+        phone: payload.phone,
+        contact_method: payload.contactMethod,
+        contact_handle: payload.contactHandle ?? null,
+        products: payload.products,
+        city: payload.city,
+        address: payload.address ?? null,
+        comment: payload.comment ?? null,
+      })
+      .select("id")
+      .single();
+    if (error) {
+      console.error("[api/order] Supabase insert error:", error);
+    } else {
+      savedOrderId = data?.id ?? null;
+    }
+  }
+
+  // 2) Отправляем уведомление в Telegram (если настроен)
   if (!token || !chatId) {
     console.warn(
       "[api/order] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не настроены. Заявка:\n" +
         message
     );
-    return NextResponse.json({ ok: true, warning: "telegram-not-configured" });
+    return NextResponse.json({
+      ok: true,
+      saved: !!savedOrderId,
+      warning: "telegram-not-configured",
+    });
   }
 
   try {
@@ -111,16 +143,33 @@ export async function POST(req: NextRequest) {
       const errorBody = await tgRes.text();
       console.error("[api/order] Telegram API ошибка:", tgRes.status, errorBody);
       return NextResponse.json(
-        { error: "Не удалось доставить заявку. Напишите нам напрямую в Telegram." },
+        {
+          ok: false,
+          saved: !!savedOrderId,
+          error:
+            "Не удалось доставить заявку в Telegram. Напишите нам напрямую.",
+        },
         { status: 502 }
       );
     }
 
-    return NextResponse.json({ ok: true });
+    // Помечаем в БД, что доставка в Telegram удалась
+    if (supabase && savedOrderId) {
+      await supabase
+        .from("orders")
+        .update({ tg_delivered: true })
+        .eq("id", savedOrderId);
+    }
+
+    return NextResponse.json({ ok: true, saved: !!savedOrderId });
   } catch (err) {
     console.error("[api/order] Сбой при отправке в Telegram:", err);
     return NextResponse.json(
-      { error: "Сервис временно недоступен. Напишите нам напрямую в Telegram." },
+      {
+        ok: false,
+        saved: !!savedOrderId,
+        error: "Сервис временно недоступен. Напишите нам напрямую в Telegram.",
+      },
       { status: 502 }
     );
   }
