@@ -144,15 +144,13 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Category grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-leaf/20">
-          {categories.map((cat, idx) => (
+        {/* Category grid — селекции */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-px bg-leaf/20">
+          {categories.map((cat) => (
             <Link
               key={cat.slug}
-              href={`/catalog?type=${cat.slug}`}
-              className={`group relative overflow-hidden p-6 md:p-8 flex flex-col justify-end min-h-[180px] transition-all duration-300 hover:-translate-y-1 ${
-                idx === 0 ? "sm:row-span-2 min-h-[260px] sm:min-h-full" : ""
-              }`}
+              href="/catalog"
+              className="group relative overflow-hidden p-6 md:p-8 flex flex-col justify-end min-h-[160px] transition-all duration-300 hover:-translate-y-1"
               style={{
                 background: `radial-gradient(ellipse at 70% 30%, var(--color-moss) 0%, var(--color-night) 100%)`,
               }}
@@ -167,10 +165,9 @@ export default function Home() {
 
               {/* Content */}
               <div className="relative z-10">
-                <p className="font-latin italic text-[10px] text-cream/30 mb-1">{cat.nameLatin}</p>
-                <h3 className="font-display text-xl md:text-2xl mb-1">{cat.name}</h3>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-cream/40 tracking-wider">{cat.count} сортов</span>
+                <p className="font-latin italic text-[10px] text-gold/60 mb-1">{cat.nameLatin}</p>
+                <h3 className="font-display text-lg md:text-xl mb-1">{cat.name}</h3>
+                <div className="flex items-center justify-end">
                   <span className="text-gold opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm">&rarr;</span>
                 </div>
               </div>

@@ -479,15 +479,20 @@ export const products: Product[] = [
   },
 ];
 
-// ── CATEGORIES ──
+// ── CATEGORIES (по селекциям) ──
 export const categories: Category[] = [
-  { slug: 'rex', name: 'Рексовые', nameLatin: 'Rex Cultorum', count: 48, icon: '\u{1F33F}' },
-  { slug: 'rhizomatous', name: 'Ризоматозные', nameLatin: 'Rhizomatous', count: 24, icon: '\u{1F343}' },
-  { slug: 'cane', name: 'Тростниковые', nameLatin: 'Cane-like', count: 18, icon: '\u{1F331}' },
-  { slug: 'species', name: 'Видовые', nameLatin: 'Species', count: 15, icon: '\u{1FAB4}' },
-  { slug: 'rare', name: 'Редкие', nameLatin: 'Rare Collection', count: 12, icon: '\u{1F48E}' },
-  { slug: 'terrarium', name: 'Для террариумов', nameLatin: 'Terrarium', count: 9, icon: '\u{1F3FA}' },
-  { slug: 'easy', name: 'Для начинающих', nameLatin: 'Easy Care', count: 22, icon: '\u2728' },
+  { slug: 'ds',          name: 'Селекция DS',          nameLatin: 'DS',     count: 0, icon: '\u{1F33F}' },
+  { slug: 'ka',          name: 'Селекция КА',          nameLatin: 'КА',     count: 0, icon: '\u{1F343}' },
+  { slug: 'sv',          name: 'Селекция СВ',          nameLatin: 'СВ',     count: 0, icon: '\u{1F331}' },
+  { slug: 'sl',          name: 'Селекция СЛ',          nameLatin: 'СЛ',     count: 0, icon: '\u{1FAB4}' },
+  { slug: 'lerex',       name: 'Селекция LeRex',       nameLatin: 'LeRex',  count: 0, icon: '\u{1F48E}' },
+  { slug: 'hr',          name: 'Селекция HR',          nameLatin: 'HR',     count: 0, icon: '\u2728' },
+  { slug: 'hn',          name: 'Селекция ХН',          nameLatin: 'ХН',     count: 0, icon: '\u{1F525}' },
+  { slug: 'lik',         name: 'Селекция ЛИК',         nameLatin: 'ЛИК',    count: 0, icon: '\u{1F338}' },
+  { slug: 'km',          name: 'Селекция КМ',          nameLatin: 'КМ',     count: 0, icon: '\u{1F33A}' },
+  { slug: 'ng',          name: 'Селекция NG',          nameLatin: 'NG',     count: 0, icon: '\u{1F31F}' },
+  { slug: 'prirodniki',  name: 'Природники',           nameLatin: 'Wild',   count: 0, icon: '\u{1F33F}' },
+  { slug: 'foreign',     name: 'Иностранная селекция', nameLatin: 'World',  count: 0, icon: '\u{1F30D}' },
 ];
 
 // ── BLOG POSTS ──
