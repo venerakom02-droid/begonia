@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <>
       {/* ══════════ 1. HERO ══════════ */}
-      <section className="relative min-h-screen flex items-center overflow-hidden bg-night">
+      <section className="relative md:min-h-screen flex md:items-center overflow-hidden bg-night">
         {/* Subtle background — moss radial + faint vignette */}
         <div className="absolute inset-0 -z-10">
           <div
@@ -32,11 +32,11 @@ export default function Home() {
         />
 
         {/* Decorative rings (behind photos) */}
-        <div className="absolute top-[10%] right-[8%] w-[420px] h-[420px] rounded-full border border-gold/[0.10] pointer-events-none hidden lg:block" />
-        <div className="absolute bottom-[12%] right-[18%] w-[260px] h-[260px] rounded-full border border-gold/[0.08] pointer-events-none hidden lg:block" />
+        <div className="absolute -top-[10%] -right-[20%] w-[280px] h-[280px] md:top-[10%] md:right-[8%] md:w-[420px] md:h-[420px] rounded-full border border-gold/[0.10] pointer-events-none" />
+        <div className="absolute -bottom-[8%] -left-[15%] w-[200px] h-[200px] md:bottom-[12%] md:right-[18%] md:left-auto md:w-[260px] md:h-[260px] rounded-full border border-gold/[0.08] pointer-events-none" />
 
         {/* Hero content */}
-        <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col md:flex-row md:items-center md:justify-between gap-16">
+        <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 pt-28 pb-16 md:py-24 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-10 md:gap-16">
           {/* Left text block */}
           <div className="max-w-[600px]">
             {/* Eyebrow */}
@@ -73,7 +73,7 @@ export default function Home() {
           {/* Right side — round gold-framed photos + stats */}
           <div className="relative flex-1 md:max-w-[500px] w-full">
             {/* Photo cluster — 3 overlapping circles */}
-            <div className="relative mx-auto w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] md:w-[420px] md:h-[420px]">
+            <div className="relative mx-auto w-[320px] h-[320px] sm:w-[380px] sm:h-[380px] md:w-[440px] md:h-[440px]">
               {/* Big circle — top right */}
               <div className="absolute top-0 right-0 w-[65%] h-[65%] rounded-full overflow-hidden border-2 border-gold shadow-[0_8px_40px_-8px_rgba(201,164,74,0.4)]">
                 <img
@@ -100,22 +100,26 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Stats under photos (desktop only) */}
-            <div className="hidden md:flex justify-center gap-12 mt-10">
+            {/* Stats under photos */}
+            <div className="flex justify-center gap-10 md:gap-12 mt-8 md:mt-10">
               <div className="text-center">
-                <span className="block font-display text-4xl text-gold-light">170+</span>
+                <span className="block font-display text-3xl md:text-4xl text-gold-light">170+</span>
                 <span className="text-[10px] tracking-[2px] uppercase text-cream/50">сортов</span>
               </div>
               <div className="text-center">
-                <span className="block font-display text-4xl text-gold-light">200+</span>
+                <span className="block font-display text-3xl md:text-4xl text-gold-light">200+</span>
                 <span className="text-[10px] tracking-[2px] uppercase text-cream/50">отправок</span>
+              </div>
+              <div className="text-center">
+                <span className="block font-display text-3xl md:text-4xl text-gold-light">6 лет</span>
+                <span className="text-[10px] tracking-[2px] uppercase text-cream/50">опыта</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Scroll hint */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bob">
+        {/* Scroll hint (desktop only — mobile is already content-fit) */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2 animate-bob">
           <span className="text-[9px] tracking-[3px] uppercase text-gold/60">Листать</span>
           <span className="block w-px h-6 bg-gold/40" />
         </div>
