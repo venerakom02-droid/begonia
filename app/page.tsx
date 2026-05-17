@@ -7,31 +7,21 @@ export default function Home() {
   return (
     <>
       {/* ══════════ 1. HERO ══════════ */}
-      <section className="relative min-h-screen flex items-end overflow-hidden">
-        {/* Photo background collage */}
+      <section className="relative min-h-screen flex items-center overflow-hidden bg-night">
+        {/* Subtle background — moss radial + faint vignette */}
         <div className="absolute inset-0 -z-10">
-          {/* Three photos slightly overlapping — leaves cross boundaries */}
-          <div className="absolute inset-0 flex">
-            <div className="relative overflow-hidden" style={{ flex: "1 0 36%" }}>
-              <img src="/collection-1.png" alt="" className="absolute inset-0 w-[115%] h-full object-cover saturate-[1.4] brightness-[1.15] contrast-[1.1]" />
-            </div>
-            <div className="relative overflow-hidden hidden md:block -ml-[5%]" style={{ flex: "1 0 36%" }}>
-              <img src="/collection-2.png" alt="" className="absolute inset-0 w-[115%] h-full object-cover saturate-[1.4] brightness-[1.15] contrast-[1.1]" style={{ left: "-7%" }} />
-            </div>
-            <div className="relative overflow-hidden hidden lg:block -ml-[5%]" style={{ flex: "1 0 36%" }}>
-              <img src="/collection-3.png" alt="" className="absolute inset-0 w-[115%] h-full object-cover saturate-[1.4] brightness-[1.15] contrast-[1.1]" style={{ left: "-7%" }} />
-            </div>
-          </div>
-          {/* Spotlight effect — bright center, darker edges */}
-          <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 70% 60% at 50% 45%, transparent 0%, rgba(14,20,16,0.55) 100%)" }} />
-          {/* Bottom fade for text area */}
-          <div className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-transparent" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at 30% 40%, var(--color-moss) 0%, var(--color-night) 70%)",
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-night via-transparent to-night/40" />
         </div>
 
         {/* Floating gold particles */}
-        <div
-          className="absolute w-1.5 h-1.5 rounded-full bg-gold/60 top-[20%] left-[15%] animate-bob"
-        />
+        <div className="absolute w-1.5 h-1.5 rounded-full bg-gold/60 top-[20%] left-[15%] animate-bob" />
         <div
           className="absolute w-1 h-1 rounded-full bg-gold/40 top-[35%] right-[25%] animate-bob"
           style={{ animationDelay: "0.8s" }}
@@ -41,12 +31,12 @@ export default function Home() {
           style={{ animationDelay: "1.6s" }}
         />
 
-        {/* Decorative rings */}
-        <div className="absolute top-[10%] right-[10%] w-[300px] h-[300px] rounded-full border border-gold/[0.08] pointer-events-none hidden lg:block" />
-        <div className="absolute bottom-[15%] right-[20%] w-[180px] h-[180px] rounded-full border border-gold/[0.08] pointer-events-none hidden lg:block" />
+        {/* Decorative rings (behind photos) */}
+        <div className="absolute top-[10%] right-[8%] w-[420px] h-[420px] rounded-full border border-gold/[0.10] pointer-events-none hidden lg:block" />
+        <div className="absolute bottom-[12%] right-[18%] w-[260px] h-[260px] rounded-full border border-gold/[0.08] pointer-events-none hidden lg:block" />
 
         {/* Hero content */}
-        <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 pb-16 md:pb-24 flex flex-col md:flex-row md:items-end md:justify-between gap-12">
+        <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 py-20 md:py-24 flex flex-col md:flex-row md:items-center md:justify-between gap-16">
           {/* Left text block */}
           <div className="max-w-[600px]">
             {/* Eyebrow */}
@@ -70,25 +60,56 @@ export default function Home() {
               коллекции с доставкой по всей России
             </p>
 
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-4 mb-10 md:mb-0">
               <Link href="/catalog" className="btn-primary">
                 Смотреть каталог&ensp;&rarr;
               </Link>
-              <Link href="/catalog?filter=rare" className="btn-ghost">
-                Редкие сорта
+              <Link href="/about" className="btn-ghost">
+                О коллекции
               </Link>
             </div>
           </div>
 
-          {/* Right stats (hidden on mobile) */}
-          <div className="hidden md:flex gap-12 pb-2">
-            <div className="text-right">
-              <span className="block font-display text-4xl text-gold-light">170+</span>
-              <span className="text-[10px] tracking-[2px] uppercase text-cream/50">сортов</span>
+          {/* Right side — round gold-framed photos + stats */}
+          <div className="relative flex-1 md:max-w-[500px] w-full">
+            {/* Photo cluster — 3 overlapping circles */}
+            <div className="relative mx-auto w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] md:w-[420px] md:h-[420px]">
+              {/* Big circle — top right */}
+              <div className="absolute top-0 right-0 w-[65%] h-[65%] rounded-full overflow-hidden border-2 border-gold shadow-[0_8px_40px_-8px_rgba(201,164,74,0.4)]">
+                <img
+                  src="/charovnitsa-1.png"
+                  alt="Бегония Чаровница"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              {/* Middle circle — bottom left, slightly behind */}
+              <div className="absolute bottom-[8%] left-0 w-[55%] h-[55%] rounded-full overflow-hidden border-2 border-gold shadow-[0_8px_40px_-8px_rgba(201,164,74,0.35)]">
+                <img
+                  src="/ds-rozhdenie-ognya-1.png"
+                  alt="Бегония DS Рождение огня"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              {/* Small circle — top left, smallest */}
+              <div className="absolute top-[12%] left-[18%] w-[38%] h-[38%] rounded-full overflow-hidden border-2 border-gold-light/80 shadow-[0_6px_24px_-6px_rgba(201,164,74,0.5)]">
+                <img
+                  src="/hn-vulkan-1.png"
+                  alt="Бегония ХН Вулкан"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
-            <div className="text-right">
-              <span className="block font-display text-4xl text-gold-light">200+</span>
-              <span className="text-[10px] tracking-[2px] uppercase text-cream/50">отправок</span>
+
+            {/* Stats under photos (desktop only) */}
+            <div className="hidden md:flex justify-center gap-12 mt-10">
+              <div className="text-center">
+                <span className="block font-display text-4xl text-gold-light">170+</span>
+                <span className="text-[10px] tracking-[2px] uppercase text-cream/50">сортов</span>
+              </div>
+              <div className="text-center">
+                <span className="block font-display text-4xl text-gold-light">200+</span>
+                <span className="text-[10px] tracking-[2px] uppercase text-cream/50">отправок</span>
+              </div>
             </div>
           </div>
         </div>
