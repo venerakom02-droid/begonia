@@ -1,17 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  insertOrder,
+  markOrderTgFailed,
+  markOrderTgSent,
+} from "@/lib/db";
 
 /**
  * POST /api/order
  *
- * Принимает форму предзаказа и пересылает её в Telegram
- * через бота. Для работы нужны переменные окружения:
+ * Принимает форму предзаказа. Делает две вещи:
  *
+ *   1) Сохраняет заявку в PostgreSQL (Timeweb, РФ — соответствие 152-ФЗ).
+ *      Это первичный канал — если БД доступна, заявка точно не теряется.
+ *
+ *   2) Параллельно/после — шлёт сообщение в Telegram (личка владельца).
+ *      Из-за нестабильности api.telegram.org из RU-ДЦ используется retry
+ *      с таймаутом (см. sendTelegramWithRetry ниже). Статус доставки
+ *      записывается обратно в БД (поля tg_sent / tg_attempts).
+ *
+ * Переменные окружения:
+ *   DATABASE_URL        — postgres URL (Timeweb БД)
  *   TELEGRAM_BOT_TOKEN  — токен бота из @BotFather
  *   TELEGRAM_CHAT_ID    — числовой ID чата (личка владельца)
  *
- * Без них API всё равно отвечает 200, чтобы клиент видел подтверждение,
- * но в логи Vercel падает предупреждение. Заявка тогда теряется —
- * настройте переменные в Vercel: Project Settings → Environment Variables.
+ * Если DATABASE_URL не задан — продолжаем работать только через TG
+ * (как было до M5). Если TELEGRAM_BOT_TOKEN не задан — заявка только
+ * в БД (если та работает). Если оба не заданы — 200 с предупреждением.
  */
 
 interface OrderPayload {
@@ -84,27 +98,78 @@ export async function POST(req: NextRequest) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   const message = formatMessage(payload);
 
+  // 1) Сохраняем в БД (первичный канал — не теряется при сбое TG).
+  const dbResult = await insertOrder({
+    name: payload.name,
+    phone: payload.phone,
+    contact_method: payload.contactMethod,
+    contact_handle: payload.contactHandle ?? null,
+    products: payload.products,
+    city: payload.city,
+    address: payload.address ?? null,
+    comment: payload.comment ?? null,
+  });
+
+  if (!dbResult.ok) {
+    console.warn(
+      `[api/order] DB insert failed: ${dbResult.error ?? "unknown"}. ` +
+        `Заявка будет отправлена только в Telegram.`
+    );
+  }
+
+  // 2) Шлём в Telegram (если есть конфиг). Если БД сохранила — даже
+  //    провал TG не теряет заявку, владелец увидит её позже из БД.
   if (!token || !chatId) {
     console.warn(
       "[api/order] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не настроены. Заявка:\n" +
         message
     );
-    return NextResponse.json({ ok: true, warning: "telegram-not-configured" });
+    if (dbResult.ok) {
+      return NextResponse.json({ ok: true, warning: "telegram-not-configured" });
+    }
+    return NextResponse.json({ ok: true, warning: "telegram-and-db-not-configured" });
   }
 
-  const result = await sendTelegramWithRetry(token, chatId, message);
-  if (result.ok) {
+  const tg = await sendTelegramWithRetry(token, chatId, message);
+
+  if (dbResult.ok && dbResult.id) {
+    if (tg.ok) {
+      await markOrderTgSent(dbResult.id, tg.attempts);
+    } else {
+      await markOrderTgFailed(dbResult.id, tg.attempts, tg.lastError);
+    }
+  }
+
+  if (tg.ok) {
     return NextResponse.json({ ok: true });
   }
 
+  // TG упал. Если БД сохранила — заявка не потеряна, отвечаем клиенту 200,
+  // чтобы он увидел подтверждение и не дёргал форму. Владелец позже
+  // подтянет такие заявки из БД.
+  if (dbResult.ok) {
+    console.error(
+      `[api/order] TG не доставил (БД сохранила, id=${dbResult.id}, ` +
+        `попыток ${tg.attempts}):`,
+      tg.lastError
+    );
+    return NextResponse.json({
+      ok: true,
+      warning: "telegram-failed-saved-to-db",
+    });
+  }
+
+  // Совсем плохо — ни БД, ни TG. Логируем заявку полностью,
+  // возвращаем 502 чтобы клиент попробовал ещё раз.
   console.error(
-    `[api/order] Telegram не ответил за ${result.attempts} попыток. Заявка:\n${message}`,
-    result.lastError
+    `[api/order] И БД, и Telegram упали. Заявка:\n${message}\n` +
+      `DB error: ${dbResult.error}\n` +
+      `TG error: ${tg.lastError}`
   );
   return NextResponse.json(
     {
       error:
-        "Не удалось доставить заявку в Telegram. Попробуйте еще раз или напишите нам напрямую в Telegram.",
+        "Не удалось сохранить заявку. Попробуйте ещё раз или напишите нам напрямую в Telegram.",
     },
     { status: 502 }
   );
