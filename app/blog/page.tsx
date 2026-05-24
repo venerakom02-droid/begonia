@@ -1,70 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { articles, CATEGORIES } from "@/lib/blog";
 
 export const metadata: Metadata = {
   title: "Блог: всё об уходе за декоративнолиственными бегониями",
   description:
     "Статьи об уходе, размножении, обзоры сортов и решение проблем. Полезные материалы для коллекционеров бегоний.",
+  alternates: { canonical: "/blog" },
 };
-
-const CATEGORIES = ["Все", "Уход", "Размножение", "Обзоры", "Болезни", "Топы"];
-
-const POSTS = [
-  {
-    slug: "rex-care-guide",
-    title: "Полное руководство по уходу за бегонией Rex",
-    excerpt:
-      "Освещение, полив, влажность и температура — разбираем все аспекты содержания рексовых бегоний в домашних условиях.",
-    category: "Уход",
-    date: "12 апреля 2026",
-    gradient: "from-moss via-forest to-sage",
-  },
-  {
-    slug: "leaf-propagation",
-    title: "Размножение бегоний листом: пошаговая инструкция",
-    excerpt:
-      "От выбора здорового листа до укоренения и пересадки молодого растения. Пошаговый гайд с рекомендациями.",
-    category: "Размножение",
-    date: "28 марта 2026",
-    gradient: "from-sage via-moss to-forest",
-  },
-  {
-    slug: "top-10-easy-begonias",
-    title: "Топ-10 неприхотливых бегоний для начинающих",
-    excerpt:
-      "Подборка самых стойких и эффектных сортов, которые простят вам ошибки в уходе и будут радовать яркой листвой.",
-    category: "Топы",
-    date: "15 марта 2026",
-    gradient: "from-forest via-sage to-moss",
-  },
-  {
-    slug: "yellow-leaves-causes",
-    title: "Почему желтеют листья бегонии: причины и решения",
-    excerpt:
-      "Перелив, сухой воздух, вредители или нехватка питания? Разбираемся в причинах пожелтения и находим решение.",
-    category: "Болезни",
-    date: "2 марта 2026",
-    gradient: "from-moss to-night via-forest",
-  },
-  {
-    slug: "iridescent-begonias",
-    title: "Иридесцентные бегонии: магия переливающихся листьев",
-    excerpt:
-      "Обзор сортов с металлическим и радужным блеском листьев. Pavonina, серия Metallic и другие жемчужины коллекции.",
-    category: "Обзоры",
-    date: "18 февраля 2026",
-    gradient: "from-sage via-forest to-night",
-  },
-  {
-    slug: "winter-preparation",
-    title: "Как подготовить растение к зимнему периоду",
-    excerpt:
-      "Сокращение полива, досветка, защита от сухого воздуха батарей — готовим бегонии к самому сложному сезону.",
-    category: "Уход",
-    date: "5 февраля 2026",
-    gradient: "from-forest to-sage via-moss",
-  },
-];
 
 export default function BlogPage() {
   return (
@@ -111,7 +54,7 @@ export default function BlogPage() {
       {/* ── Blog grid ── */}
       <section className="mx-auto max-w-5xl px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {POSTS.map((post) => (
+          {articles.map((post) => (
             <article
               key={post.slug}
               className="group border border-gold/10 bg-forest/30 rounded-sm overflow-hidden hover:border-gold/25 transition-all duration-300"
@@ -122,6 +65,9 @@ export default function BlogPage() {
               >
                 <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[1.5px] bg-night/70 text-gold px-2 py-1 rounded-sm backdrop-blur-sm">
                   {post.category}
+                </span>
+                <span className="absolute bottom-3 right-3 text-[9px] uppercase tracking-[1.5px] bg-night/70 text-cream/70 px-2 py-1 rounded-sm backdrop-blur-sm">
+                  {post.readTime} мин
                 </span>
               </div>
               {/* Content */}
@@ -140,7 +86,7 @@ export default function BlogPage() {
                   href={`/blog/${post.slug}`}
                   className="text-gold text-xs uppercase tracking-[2px] hover:text-gold-light transition-colors duration-300"
                 >
-                  Читать →
+                  Читать &rarr;
                 </Link>
               </div>
             </article>

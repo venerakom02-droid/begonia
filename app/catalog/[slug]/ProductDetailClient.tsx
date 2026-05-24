@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/data";
+import { recommendArticleForProduct } from "@/lib/blog";
 
 /* ── Emoji / gradient maps ── */
 const SLUG_EMOJI: Record<string, string> = {
@@ -193,6 +194,9 @@ export default function ProductDetailClient({ product, similar, typeLabel }: Pro
 
             {/* Care conditions */}
             <CareConditions product={product} />
+
+            {/* Cross-link to blog article */}
+            <CareArticleLink product={product} />
           </div>
         </div>
       </section>
@@ -232,6 +236,42 @@ function Breadcrumbs({ productName, typeLabel, productType }: { productName: str
   );
 }
 
+
+function CareArticleLink({ product }: { product: Product }) {
+  const article = recommendArticleForProduct({
+    iridescent: product.iridescent,
+    difficulty: product.difficulty,
+  });
+  return (
+    <Link
+      href={`/blog/${article.slug}`}
+      className="group mt-4 flex items-center justify-between border border-gold/15 bg-forest/30 px-4 py-3 hover:border-gold/40 transition-colors"
+    >
+      <div className="flex items-start gap-3 flex-1 min-w-0">
+        <span
+          className="text-gold text-base leading-none mt-0.5 shrink-0"
+          aria-hidden
+        >
+          {"\u{1F4D6}"}
+        </span>
+        <div className="min-w-0">
+          <p className="text-[9px] tracking-[2px] uppercase text-cream/40 mb-0.5">
+            Подробнее об уходе
+          </p>
+          <p
+            className="text-cream text-[13px] leading-snug group-hover:text-gold transition-colors truncate"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {article.title}
+          </p>
+        </div>
+      </div>
+      <span className="text-gold/60 group-hover:text-gold text-sm ml-3 shrink-0">
+        &rarr;
+      </span>
+    </Link>
+  );
+}
 
 function CareConditions({ product }: { product: Product }) {
   const items = [
