@@ -3,6 +3,9 @@ import Link from "next/link";
 import { products } from "@/lib/data";
 import ProductDetailClient from "./ProductDetailClient";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://begonia-weld.vercel.app";
+
 /* ── Static params ── */
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -97,11 +100,57 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     trailing: "Ампельные",
   };
 
+  /* JSON-LD Product — помогает Яндекс/Google показывать цену, наличие
+   * и фото прямо в выдаче (rich snippet «товар»). */
+  const availability =
+    product.status === "in-stock"
+      ? "https://schema.org/InStock"
+      : product.status === "preorder"
+      ? "https://schema.org/PreOrder"
+      : "https://schema.org/OutOfStock";
+
+  const productUrl = `${SITE_URL}/catalog/${product.slug}`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${product.nameRu} — ${product.nameLatin}`,
+    description: product.description,
+    image: product.images.map((img) =>
+      img.startsWith("http") ? img : `${SITE_URL}${img}`,
+    ),
+    sku: product.id,
+    brand: {
+      "@type": "Brand",
+      name: "БегоНия Venus",
+    },
+    category: typeLabel[product.type] || product.type,
+    offers: {
+      "@type": "Offer",
+      url: productUrl,
+      priceCurrency: "RUB",
+      price: product.price,
+      availability,
+      itemCondition: "https://schema.org/NewCondition",
+      seller: {
+        "@type": "Organization",
+        name: "БегоНия Venus",
+      },
+    },
+  };
+
   return (
-    <ProductDetailClient
-      product={product}
-      similar={similar}
-      typeLabel={typeLabel[product.type] || product.type}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd),
+        }}
+      />
+      <ProductDetailClient
+        product={product}
+        similar={similar}
+        typeLabel={typeLabel[product.type] || product.type}
+      />
+    </>
   );
 }
