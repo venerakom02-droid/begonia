@@ -199,8 +199,19 @@ export default function Home() {
                   idx === 0 ? "sm:col-span-2 sm:row-span-1" : ""
                 }`}
               >
-                {/* Image area — фото или эмодзи-заглушка */}
-                <div className="relative aspect-[4/3] overflow-hidden product-photo-bg">
+                {/* Image area — фото или эмодзи-заглушка на тёмном фоне */}
+                <div
+                  className={
+                    product.images[0]
+                      ? "relative aspect-[4/3] overflow-hidden product-photo-bg"
+                      : "relative aspect-[4/3] overflow-hidden"
+                  }
+                  style={
+                    product.images[0]
+                      ? undefined
+                      : { background: `radial-gradient(ellipse at 50% 40%, var(--color-moss) 0%, var(--color-night) 100%)` }
+                  }
+                >
                   {product.images[0] ? (
                     <img
                       src={product.images[0]}

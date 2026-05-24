@@ -36,15 +36,16 @@ function useRotatingIndex(length: number, delayMs: number) {
 
   useEffect(() => {
     if (length <= 1) return;
+    let interval: number | undefined;
     const startTimeout = window.setTimeout(() => {
       setIdx((i) => (i + 1) % length);
+      interval = window.setInterval(() => {
+        setIdx((i) => (i + 1) % length);
+      }, ROTATE_MS);
     }, delayMs);
-    const interval = window.setInterval(() => {
-      setIdx((i) => (i + 1) % length);
-    }, ROTATE_MS);
     return () => {
       window.clearTimeout(startTimeout);
-      window.clearInterval(interval);
+      if (interval !== undefined) window.clearInterval(interval);
     };
   }, [length, delayMs]);
 
