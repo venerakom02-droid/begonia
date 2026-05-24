@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HeroPhotos from "@/components/HeroPhotos";
 import { products, categories, reviews, blogPosts } from "@/lib/data";
 
 /* ───────────────────── HOME PAGE (Server Component) ───────────────────── */
@@ -70,35 +71,9 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right side — round gold-framed photos + stats */}
+          {/* Right side — 3 круглые рамки с ротацией реальных фото + stats */}
           <div className="relative flex-1 md:max-w-[500px] w-full">
-            {/* Photo cluster — 3 overlapping circles */}
-            <div className="relative mx-auto w-[320px] h-[320px] sm:w-[380px] sm:h-[380px] md:w-[440px] md:h-[440px]">
-              {/* Big circle — top right */}
-              <div className="absolute top-0 right-0 w-[65%] h-[65%] rounded-full overflow-hidden border-2 border-gold shadow-[0_8px_40px_-8px_rgba(201,164,74,0.4)]">
-                <img
-                  src="/charovnitsa-1.png"
-                  alt="Бегония Чаровница"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* Middle circle — bottom left, slightly behind */}
-              <div className="absolute bottom-[8%] left-0 w-[55%] h-[55%] rounded-full overflow-hidden border-2 border-gold shadow-[0_8px_40px_-8px_rgba(201,164,74,0.35)]">
-                <img
-                  src="/ds-rozhdenie-ognya-1.png"
-                  alt="Бегония DS Рождение огня"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* Small circle — top left, smallest */}
-              <div className="absolute top-[12%] left-[18%] w-[38%] h-[38%] rounded-full overflow-hidden border-2 border-gold-light/80 shadow-[0_6px_24px_-6px_rgba(201,164,74,0.5)]">
-                <img
-                  src="/hn-vulkan-1.png"
-                  alt="Бегония ХН Вулкан"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
+            <HeroPhotos />
 
             {/* Stats under photos */}
             <div className="flex justify-center gap-10 md:gap-12 mt-8 md:mt-10">
@@ -224,13 +199,20 @@ export default function Home() {
                   idx === 0 ? "sm:col-span-2 sm:row-span-1" : ""
                 }`}
               >
-                {/* Image area */}
-                <div className="relative aspect-[4/3] overflow-hidden" style={{
-                  background: `radial-gradient(ellipse at 50% 40%, var(--color-moss) 0%, var(--color-night) 100%)`,
-                }}>
-                  <span className="absolute inset-0 flex items-center justify-center text-[80px] opacity-[0.12] select-none pointer-events-none">
-                    {product.type === 'rex' ? '\u{1F33F}' : product.type === 'cane' ? '\u{1F331}' : '\u{1FAB4}'}
-                  </span>
+                {/* Image area — фото или эмодзи-заглушка */}
+                <div className="relative aspect-[4/3] overflow-hidden product-photo-bg">
+                  {product.images[0] ? (
+                    <img
+                      src={product.images[0]}
+                      alt={product.nameRu}
+                      className="absolute inset-0 w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="absolute inset-0 flex items-center justify-center text-[80px] opacity-[0.12] select-none pointer-events-none">
+                      {product.type === 'rex' ? '\u{1F33F}' : product.type === 'cane' ? '\u{1F331}' : '\u{1FAB4}'}
+                    </span>
+                  )}
 
                   {/* Badge */}
                   {product.isRare && (

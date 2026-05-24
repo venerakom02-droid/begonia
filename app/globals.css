@@ -9,6 +9,9 @@
   --color-leaf: #3d6642;
   --color-fern: #5a8c60;
 
+  /* Пастельный шалфейно-зелёный — фон под фото сортов (PNG с прозрачным фоном) */
+  --color-sage-pastel: #a8c79a;
+
   /* Gold palette */
   --color-gold: #c9a44a;
   --color-gold-light: #e8c97a;
@@ -248,4 +251,17 @@ textarea.form-input {
 ::selection {
   background-color: var(--color-gold);
   color: var(--color-night);
+}
+
+/* ───── Product photo background ─────
+   Шалфейно-зелёный фон под реальные фото сортов (PNG с прозрачным фоном).
+   Используется в карточках каталога, на странице товара и в Hero-слайдере. */
+
+.product-photo-bg {
+  background-color: var(--color-sage-pastel);
+  background-image: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(168, 199, 154, 0) 60%
+  );
 }
