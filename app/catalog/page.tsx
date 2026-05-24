@@ -15,9 +15,15 @@ function ProductCard({ product, viewMode }: { product: Product; viewMode: "grid"
         href={`/catalog/${product.slug}`}
         className="group flex gap-4 bg-forest/40 border border-leaf/15 hover:border-gold/40 transition-all duration-300 p-3"
       >
-        <div className={`w-28 h-28 shrink-0 bg-gradient-to-br ${grad} overflow-hidden`}>
+        <div
+          className={
+            product.images[0]
+              ? "w-28 h-28 shrink-0 overflow-hidden product-photo-bg"
+              : `w-28 h-28 shrink-0 overflow-hidden bg-gradient-to-br ${grad}`
+          }
+        >
           {product.images[0] ? (
-            <img src={product.images[0]} alt={product.nameRu} className="h-full w-full object-cover bg-white" />
+            <img src={product.images[0]} alt={product.nameRu} className="h-full w-full object-cover" />
           ) : (
             <div className="h-full w-full flex items-center justify-center text-4xl opacity-80">{emoji}</div>
           )}
@@ -51,9 +57,15 @@ function ProductCard({ product, viewMode }: { product: Product; viewMode: "grid"
       href={`/catalog/${product.slug}`}
       className="group bg-forest/40 border border-leaf/15 hover:border-gold/40 transition-all duration-300 hover:-translate-y-1 flex flex-col"
     >
-      <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${grad} flex items-center justify-center`}>
+      <div
+        className={
+          product.images[0]
+            ? "relative aspect-[4/3] overflow-hidden product-photo-bg flex items-center justify-center"
+            : `relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${grad} flex items-center justify-center`
+        }
+      >
         {product.images[0] ? (
-          <img src={product.images[0]} alt={product.nameRu} className="h-full w-full object-cover bg-white" />
+          <img src={product.images[0]} alt={product.nameRu} className="h-full w-full object-cover" />
         ) : (
           <span className="text-[72px] opacity-[0.15] select-none pointer-events-none">{emoji}</span>
         )}

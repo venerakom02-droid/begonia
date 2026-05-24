@@ -64,20 +64,26 @@ export default function ProductDetailClient({ product, similar, typeLabel }: Pro
           {/* Left — Photo placeholder */}
           <div className="relative">
             <div
-              className={`aspect-square w-full bg-gradient-to-br ${gradient} flex items-center justify-center border border-leaf/20 overflow-hidden`}
+              className={
+                product.images[0]
+                  ? "aspect-square w-full flex items-center justify-center border border-leaf/20 overflow-hidden product-photo-bg"
+                  : `aspect-square w-full bg-gradient-to-br ${gradient} flex items-center justify-center border border-leaf/20 overflow-hidden`
+              }
             >
               {product.images[0] ? (
                 <img
                   src={product.images[0]}
                   alt={product.nameRu}
-                  className="h-full w-full object-contain bg-white"
+                  className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="text-[160px] md:text-[200px] opacity-[0.2] select-none pointer-events-none">
-                  {emoji}
-                </span>
+                <>
+                  <span className="text-[160px] md:text-[200px] opacity-[0.2] select-none pointer-events-none">
+                    {emoji}
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-night/30 to-transparent pointer-events-none" />
+                </>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-night/30 to-transparent pointer-events-none" />
             </div>
             {/* Badges on photo */}
             <div className="absolute top-4 left-4 flex flex-col gap-2">
@@ -380,12 +386,18 @@ function SimilarProducts({ similar }: { similar: Product[] }) {
                 className="group bg-night border border-leaf/20 hover:border-gold/40 transition-all duration-300 hover:-translate-y-1 flex flex-col"
               >
                 {/* Image area */}
-                <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${gr}`}>
+                <div
+                  className={
+                    p.images[0]
+                      ? "relative aspect-[4/3] overflow-hidden product-photo-bg"
+                      : `relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${gr}`
+                  }
+                >
                   {p.images[0] ? (
                     <img
                       src={p.images[0]}
                       alt={p.nameRu}
-                      className="h-full w-full object-cover bg-white"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <span className="absolute inset-0 flex items-center justify-center text-[80px] opacity-[0.12] select-none pointer-events-none">
