@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 /* ───── Кластер из 3 круглых фоторамок в Hero ─────
@@ -9,6 +10,8 @@ import { useEffect, useState } from "react";
  * Правила:
  * - ничего AI-сгенерированного на самих растениях (см. AGENTS.md §1, §10).
  * - фон под фото — пастельный шалфейный (#A8C79A), класс .product-photo-bg.
+ * - изображения через next/image — авто WebP/AVIF, responsive sizes,
+ *   важная мера против долгой загрузки на мобиле (см. AGENTS.md §9).
  */
 
 const BIG = [
@@ -58,6 +61,8 @@ interface RotatingFrameProps {
   className: string;
   borderClass: string;
   shadow: string;
+  sizes: string;
+  priorityFirst?: boolean;
 }
 
 function RotatingFrame({
@@ -66,6 +71,8 @@ function RotatingFrame({
   className,
   borderClass,
   shadow,
+  sizes,
+  priorityFirst = false,
 }: RotatingFrameProps) {
   return (
     <div
@@ -73,12 +80,15 @@ function RotatingFrame({
       style={{ boxShadow: shadow }}
     >
       {photos.map((p, i) => (
-        <img
+        <Image
           key={p.src}
           src={p.src}
           alt={p.alt}
-          loading={i === 0 ? "eager" : "lazy"}
-          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out"
+          fill
+          sizes={sizes}
+          priority={priorityFirst && i === 0}
+          loading={priorityFirst && i === 0 ? undefined : "lazy"}
+          className="object-cover transition-opacity duration-700 ease-in-out"
           style={{ opacity: i === activeIndex ? 1 : 0 }}
         />
       ))}
@@ -92,27 +102,31 @@ export default function HeroPhotos() {
   const smallIdx = useRotatingIndex(SMALL.length, 3400);
 
   return (
-    <div className="relative mx-auto w-[320px] h-[320px] sm:w-[380px] sm:h-[380px] md:w-[440px] md:h-[440px]">
+    <div className="relative mx-auto w-[min(86vw,360px)] aspect-square sm:w-[400px] sm:h-[400px] md:w-[460px] md:h-[460px]">
       <RotatingFrame
         photos={BIG}
         activeIndex={bigIdx}
-        className="top-0 right-0 w-[65%] h-[65%]"
+        className="top-0 right-0 w-[72%] h-[72%]"
         borderClass="border-gold"
         shadow="0 8px 40px -8px rgba(201,164,74,0.4)"
+        sizes="(max-width: 640px) 62vw, (max-width: 768px) 290px, 330px"
+        priorityFirst
       />
       <RotatingFrame
         photos={MID}
         activeIndex={midIdx}
-        className="bottom-[8%] left-0 w-[55%] h-[55%]"
+        className="bottom-[4%] left-0 w-[60%] h-[60%]"
         borderClass="border-gold"
         shadow="0 8px 40px -8px rgba(201,164,74,0.35)"
+        sizes="(max-width: 640px) 52vw, (max-width: 768px) 240px, 276px"
       />
       <RotatingFrame
         photos={SMALL}
         activeIndex={smallIdx}
-        className="top-[12%] left-[18%] w-[38%] h-[38%]"
+        className="top-[18%] left-[12%] w-[42%] h-[42%]"
         borderClass="border-gold-light/80"
         shadow="0 6px 24px -6px rgba(201,164,74,0.5)"
+        sizes="(max-width: 640px) 36vw, (max-width: 768px) 168px, 193px"
       />
     </div>
   );

@@ -37,7 +37,7 @@ export default function Home() {
         <div className="absolute -bottom-[8%] -left-[15%] w-[200px] h-[200px] md:bottom-[12%] md:right-[18%] md:left-auto md:w-[260px] md:h-[260px] rounded-full border border-gold/[0.08] pointer-events-none" />
 
         {/* Hero content */}
-        <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 pt-28 pb-16 md:py-24 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-10 md:gap-16">
+        <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 pt-24 pb-10 md:py-24 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-6 md:gap-16">
           {/* Left text block */}
           <div className="max-w-[600px]">
             {/* Eyebrow */}
@@ -76,7 +76,7 @@ export default function Home() {
             <HeroPhotos />
 
             {/* Stats under photos */}
-            <div className="flex justify-center gap-10 md:gap-12 mt-8 md:mt-10">
+            <div className="flex justify-center gap-10 md:gap-12 mt-6 md:mt-10">
               <div className="text-center">
                 <span className="block font-display text-3xl md:text-4xl text-gold-light">170+</span>
                 <span className="text-[10px] tracking-[2px] uppercase text-cream/50">сортов</span>
