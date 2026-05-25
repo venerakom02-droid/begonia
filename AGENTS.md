@@ -153,7 +153,8 @@ npm run lint        # eslint
 | Каталог 14→20 сортов + sage-фон + Hero-слайдер | ✅ | привязка 9 фото, 6 новых сортов, `#A8C79A`, 3 круглых рамки с независимой ротацией | #17 |
 | Hero на мобиле: убрать пустоту + ускорить фото | ✅ | `pt-24 pb-10`, `next/image` (WebP/AVIF), увеличенный кластер | #18 |
 | SEO для Яндекс.Вебмастер + JSON-LD | ✅ | `YANDEX_VERIFICATION`/`GOOGLE_SITE_VERIFICATION` через env, Organization/WebSite/Product structured data, инструкции в §12 | #19 |
-| AGENTS.md §10 — координация Devin × ChatGPT | ✅ | разделение труда между code-агентами и обычным ChatGPT | (этот PR) |
+| AGENTS.md §10 — координация Devin × ChatGPT | ✅ | разделение труда между code-агентами и обычным ChatGPT | #20 |
+| Блог: статьи + перелинковка | ✅ | `lib/blog.ts`, 6 статей, страницы `/blog/[slug]`, `CareArticleLink` в карточке товара, JSON-LD Article, sitemap | #21 |
 
 ---
 

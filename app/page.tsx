@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HeroPhotos from "@/components/HeroPhotos";
-import { products, categories, reviews, blogPosts } from "@/lib/data";
+import { products, categories, reviews } from "@/lib/data";
+import { articles } from "@/lib/blog";
 
 /* ───────────────────── HOME PAGE (Server Component) ───────────────────── */
 
@@ -495,31 +496,24 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {blogPosts.map((post) => (
+          {articles.slice(0, 3).map((post) => (
             <Link
-              key={post.id}
+              key={post.slug}
               href={`/blog/${post.slug}`}
               className="group bg-night border border-leaf/20 hover:border-gold/40 transition-all duration-300 hover:-translate-y-1 flex flex-col"
             >
               {/* Image placeholder */}
               <div
-                className="aspect-[16/9] relative overflow-hidden"
-                style={{
-                  background: "linear-gradient(135deg, var(--color-moss) 0%, var(--color-forest) 50%, var(--color-night) 100%)",
-                }}
+                className={`aspect-[16/9] relative overflow-hidden bg-gradient-to-br ${post.gradient}`}
               >
-                <span className="absolute inset-0 flex items-center justify-center text-[48px] opacity-[0.12] select-none pointer-events-none">
-                  {'\u{1F33F}'}
+                <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[1.5px] bg-night/70 text-gold px-2 py-1 rounded-sm backdrop-blur-sm">
+                  {post.category}
                 </span>
               </div>
 
               <div className="p-5 flex flex-col flex-1">
                 <span className="text-[10px] text-cream/30 mb-2">
-                  {new Date(post.date).toLocaleDateString("ru-RU", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
+                  {post.date}
                 </span>
                 <h3 className="font-display text-lg leading-snug mb-2 group-hover:text-gold transition-colors">
                   {post.title}
