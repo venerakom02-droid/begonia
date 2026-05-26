@@ -9,7 +9,11 @@ export default function Home() {
   return (
     <>
       {/* ══════════ 1. HERO ══════════ */}
-      <section className="relative md:min-h-screen flex md:items-center overflow-hidden bg-night">
+      {/* Не делаем min-h-screen — иначе на широких экранах (или мобильном Chrome
+          в режиме «версия для ПК») контент уезжает в вертикальный центр и сверху/снизу
+          остаётся пустота 100vh − контента. Hero просто по размеру содержимого +
+          разумные отступы из внутреннего контейнера (см. PR #23). */}
+      <section className="relative flex overflow-hidden bg-night">
         {/* Subtle background — moss radial + faint vignette */}
         <div className="absolute inset-0 -z-10">
           <div
