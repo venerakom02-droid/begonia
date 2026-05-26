@@ -9,7 +9,11 @@ export default function Home() {
   return (
     <>
       {/* ══════════ 1. HERO ══════════ */}
-      <section className="relative md:min-h-screen flex md:items-center overflow-hidden bg-night">
+      {/* Не делаем min-h-screen — иначе на широких экранах (или мобильном Chrome
+          в режиме «версия для ПК») контент уезжает в вертикальный центр и сверху/снизу
+          остаётся пустота 100vh − контента. Hero просто по размеру содержимого +
+          разумные отступы из внутреннего контейнера (см. PR #23). */}
+      <section className="relative flex overflow-hidden bg-night">
         {/* Subtle background — moss radial + faint vignette */}
         <div className="absolute inset-0 -z-10">
           <div
@@ -33,9 +37,11 @@ export default function Home() {
           style={{ animationDelay: "1.6s" }}
         />
 
-        {/* Decorative rings (behind photos) */}
-        <div className="absolute -top-[10%] -right-[20%] w-[280px] h-[280px] md:top-[10%] md:right-[8%] md:w-[420px] md:h-[420px] rounded-full border border-gold/[0.10] pointer-events-none" />
-        <div className="absolute -bottom-[8%] -left-[15%] w-[200px] h-[200px] md:bottom-[12%] md:right-[18%] md:left-auto md:w-[260px] md:h-[260px] rounded-full border border-gold/[0.08] pointer-events-none" />
+        {/* Decorative rings (behind photos) — только на desktop:
+            на мобиле текст и фото идут стопкой, и эти кольца торчат как
+            пустые серые баранки до/после контента, см. PR #23 */}
+        <div className="hidden md:block absolute md:top-[10%] md:right-[8%] md:w-[420px] md:h-[420px] rounded-full border border-gold/[0.10] pointer-events-none" />
+        <div className="hidden md:block absolute md:bottom-[12%] md:right-[18%] md:w-[260px] md:h-[260px] rounded-full border border-gold/[0.08] pointer-events-none" />
 
         {/* Hero content */}
         <div className="w-full max-w-[1400px] mx-auto px-5 md:px-10 pt-24 pb-10 md:py-24 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-6 md:gap-16">
