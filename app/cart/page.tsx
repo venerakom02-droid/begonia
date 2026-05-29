@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CONTACTS, SOCIAL_LINKS } from "@/lib/contacts";
@@ -30,10 +30,6 @@ function PreorderForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (presetProduct) setProducts(presetProduct);
-  }, [presetProduct]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
